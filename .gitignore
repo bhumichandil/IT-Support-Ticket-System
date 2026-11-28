@@ -1,0 +1,17 @@
+
+# Java / Maven
+**/target/
+
+# React / Node
+**/node_modules/
+**/dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
