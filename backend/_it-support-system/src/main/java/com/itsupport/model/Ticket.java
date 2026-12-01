@@ -1,5 +1,6 @@
 package com.itsupport.model;
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDateTime;
@@ -10,10 +11,17 @@ public class Ticket {
     @Id
     private String id;
 
-    private String title;
-    private String description;
-    private String priority;
-    private String status;
+   @NotBlank(message = "Title is required")
+private String title;
+
+@NotBlank(message = "Description is required")
+private String description;
+@Pattern(
+    regexp = "LOW|MEDIUM|HIGH|CRITICAL",
+    message = "Priority must be LOW, MEDIUM, HIGH or CRITICAL"
+)
+private String priority;
+private String status;
 
     private LocalDateTime createdAt;
 

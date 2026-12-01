@@ -3,7 +3,7 @@ package com.itsupport.controller;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,7 +26,7 @@ public class TicketController {
     }
 
     @PostMapping
-public Ticket createTicket(@RequestBody Ticket ticket) {
+public Ticket createTicket(@Valid @RequestBody Ticket ticket) {
     return ticketService.createTicket(ticket);
 }
 
@@ -41,7 +41,7 @@ public Ticket getTicketById(@PathVariable String id) {
 }
 
 @PutMapping("/{id}")
-public Ticket updateTicket(@PathVariable String id, @RequestBody Ticket ticket) {
+public Ticket updateTicket(@PathVariable String id,@Valid @RequestBody Ticket ticket) {
     return ticketService.updateTicket(id, ticket);
 }
 
