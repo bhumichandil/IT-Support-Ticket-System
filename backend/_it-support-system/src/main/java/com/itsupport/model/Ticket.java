@@ -1,4 +1,5 @@
 package com.itsupport.model;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.annotation.Id;
@@ -11,21 +12,23 @@ public class Ticket {
     @Id
     private String id;
 
-   @NotBlank(message = "Title is required")
-private String title;
+    @NotBlank(message = "Title is required")
+    private String title;
 
-@NotBlank(message = "Description is required")
-private String description;
-@Pattern(
-    regexp = "LOW|MEDIUM|HIGH|CRITICAL",
-    message = "Priority must be LOW, MEDIUM, HIGH or CRITICAL"
-)
-private String priority;
-private String status;
-
+    @NotBlank(message = "Description is required")
+    private String description;
+    @Pattern(regexp = "LOW|MEDIUM|HIGH|CRITICAL", message = "Priority must be LOW, MEDIUM, HIGH or CRITICAL")
+    private String priority;
+    private String status;
+    private String employeeId;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private String assignedAgentId;
 
     public Ticket() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+
     }
 
     public Ticket(String title, String description, String priority, String status) {
@@ -34,6 +37,7 @@ private String status;
         this.priority = priority;
         this.status = status;
         this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     public String getId() {
@@ -76,8 +80,32 @@ private String status;
         this.status = status;
     }
 
+    public String getEmployeeId() {
+        return employeeId;
+    }
+
+    public void setEmployeeId(String employeeId) {
+        this.employeeId = employeeId;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public String getAssignedAgentId() {
+        return assignedAgentId;
+    }
+
+    public void setAssignedAgentId(String assignedAgentId) {
+        this.assignedAgentId = assignedAgentId;
     }
 
 }

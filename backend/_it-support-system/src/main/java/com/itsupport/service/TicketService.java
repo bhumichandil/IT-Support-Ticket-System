@@ -38,6 +38,9 @@ public class TicketService {
         existingTicket.setDescription(updatedTicket.getDescription());
         existingTicket.setPriority(updatedTicket.getPriority());
         existingTicket.setStatus(updatedTicket.getStatus());
+        existingTicket.setEmployeeId(updatedTicket.getEmployeeId());
+existingTicket.setAssignedAgentId(updatedTicket.getAssignedAgentId());
+        existingTicket.setUpdatedAt(java.time.LocalDateTime.now());
 
         return ticketRepository.save(existingTicket);
     }
