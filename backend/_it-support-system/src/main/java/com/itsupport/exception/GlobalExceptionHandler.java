@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.security.access.AccessDeniedException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -23,14 +24,25 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccessDeniedException(
+            AccessDeniedException ex) {
+
+        Map<String, String> error = new HashMap<>();
+
+        error.put("error", ex.getMessage());
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(RuntimeException.class)
-public ResponseEntity<Map<String, String>> handleRuntimeException(
-        RuntimeException ex) {
+    public ResponseEntity<Map<String, String>> handleRuntimeException(
+            RuntimeException ex) {
 
-    Map<String, String> error = new HashMap<>();
+        Map<String, String> error = new HashMap<>();
 
-    error.put("error", ex.getMessage());
+        error.put("error", ex.getMessage());
 
-    return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
-}
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
 }

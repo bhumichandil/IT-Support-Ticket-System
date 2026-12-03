@@ -7,16 +7,23 @@ import com.itsupport.model.User;
 import com.itsupport.repository.UserRepository;
 import com.itsupport.dto.RegisterRequest;
 import com.itsupport.dto.UserResponse;
+import com.itsupport.dto.LoginRequest;
+import com.itsupport.dto.LoginResponse;
+import com.itsupport.security.JwtService;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public UserResponse registerUser(RegisterRequest request) {
@@ -38,7 +45,47 @@ public class UserService {
                 savedUser.getId(),
                 savedUser.getName(),
                 savedUser.getEmail(),
-                savedUser.getRole()
-        );
+                savedUser.getRole());
+    }
+
+    public UserResponse createAgent(RegisterRequest request) {
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already registered");
+        }
+
+        User agent = new User();
+
+        agent.setName(request.getName());
+        agent.setEmail(request.getEmail());
+        agent.setPassword(passwordEncoder.encode(request.getPassword()));
+        agent.setRole("AGENT");
+
+        User savedAgent = userRepository.save(agent);
+
+        return new UserResponse(
+                savedAgent.getId(),
+                savedAgent.getName(),
+                savedAgent.getEmail(),
+                savedAgent.getRole());
+    }
+
+    public LoginResponse loginUser(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        String token = jwtService.generateToken(user);
+
+        return new LoginResponse(
+                token,
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole());
     }
 }

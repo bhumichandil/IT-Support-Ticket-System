@@ -7,7 +7,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.itsupport.dto.RegisterRequest;
 import com.itsupport.dto.UserResponse;
+import com.itsupport.dto.LoginRequest;
+import com.itsupport.dto.LoginResponse;
 import com.itsupport.service.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 
 @RestController
@@ -24,5 +27,15 @@ public class UserController {
     public UserResponse registerUser(@Valid @RequestBody RegisterRequest request) {
         return userService.registerUser(request);
     }
-    
+
+    @PostMapping("/login")
+    public LoginResponse loginUser(@Valid @RequestBody LoginRequest request) {
+        return userService.loginUser(request);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+@PostMapping("/agents")
+public UserResponse createAgent(@Valid @RequestBody RegisterRequest request) {
+    return userService.createAgent(request);
+}
 }
