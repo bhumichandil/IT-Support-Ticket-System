@@ -1,8 +1,8 @@
 
 package com.itsupport.service;
-
+import com.itsupport.model.User;
 import java.util.List;
-
+import com.itsupport.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import com.itsupport.repository.TicketRepository;
 import com.itsupport.model.Ticket;
@@ -12,10 +12,12 @@ import org.springframework.security.access.AccessDeniedException;
 public class TicketService {
 
     private final TicketRepository ticketRepository;
-
-    public TicketService(TicketRepository ticketRepository) {
-        this.ticketRepository = ticketRepository;
-    }
+    private final UserRepository userRepository;
+   public TicketService(TicketRepository ticketRepository,
+                     UserRepository userRepository) {
+    this.ticketRepository = ticketRepository;
+    this.userRepository = userRepository;
+}
 
     public Ticket createTicket(Ticket ticket, String employeeId) {
         ticket.setEmployeeId(employeeId);
@@ -84,14 +86,21 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
-    public Ticket assignTicket(String ticketId, String agentId) {
+   public Ticket assignTicket(String ticketId, String agentId) {
 
-        Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+    Ticket ticket = ticketRepository.findById(ticketId)
+            .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
-        ticket.setAssignedAgentId(agentId);
-        ticket.setUpdatedAt(java.time.LocalDateTime.now());
+    User agent = userRepository.findById(agentId)
+            .orElseThrow(() -> new RuntimeException("Agent not found"));
 
-        return ticketRepository.save(ticket);
+    if (!"AGENT".equals(agent.getRole())) {
+        throw new IllegalArgumentException("Only users with AGENT role can be assigned tickets");
     }
+
+    ticket.setAssignedAgentId(agentId);
+    ticket.setUpdatedAt(java.time.LocalDateTime.now());
+
+    return ticketRepository.save(ticket);
+}
 }
