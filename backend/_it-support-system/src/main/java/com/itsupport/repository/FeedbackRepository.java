@@ -13,5 +13,7 @@ public interface FeedbackRepository extends MongoRepository<Feedback, String> {
 
     List<Feedback> findByAgentId(String agentId);
 
+    List<Feedback> findByEmployeeId(String employeeId);
+
     boolean existsByTicketIdAndEmployeeId(String ticketId, String employeeId);
 }

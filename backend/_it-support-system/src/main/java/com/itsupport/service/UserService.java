@@ -1,5 +1,8 @@
 package com.itsupport.service;
 
+import java.util.List;
+
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -29,7 +32,7 @@ public class UserService {
     public UserResponse registerUser(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+            throw new IllegalArgumentException("Email already registered");
         }
 
         User user = new User();
@@ -41,17 +44,13 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
-        return new UserResponse(
-                savedUser.getId(),
-                savedUser.getName(),
-                savedUser.getEmail(),
-                savedUser.getRole());
+        return toUserResponse(savedUser);
     }
 
     public UserResponse createAgent(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+            throw new IllegalArgumentException("Email already registered");
         }
 
         User agent = new User();
@@ -63,26 +62,36 @@ public class UserService {
 
         User savedAgent = userRepository.save(agent);
 
-        return new UserResponse(
-                savedAgent.getId(),
-                savedAgent.getName(),
-                savedAgent.getEmail(),
-                savedAgent.getRole());
+        return toUserResponse(savedAgent);
     }
 
     public LoginResponse loginUser(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+            throw new BadCredentialsException("Invalid email or password");
         }
 
         String token = jwtService.generateToken(user);
 
         return new LoginResponse(
                 token,
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole());
+    }
+
+    public List<UserResponse> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(this::toUserResponse)
+                .toList();
+    }
+
+    public UserResponse toUserResponse(User user) {
+        return new UserResponse(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),

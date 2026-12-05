@@ -1,6 +1,8 @@
 
 package com.itsupport.controller;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +21,11 @@ public class SLAController {
 
     public SLAController(SLAService slaService) {
         this.slaService = slaService;
+    }
+
+    @GetMapping
+    public List<SLA> getAccessibleSLAs(@AuthenticationPrincipal User currentUser) {
+        return slaService.getAccessibleSLAs(currentUser);
     }
 
     @GetMapping("/{ticketId}")

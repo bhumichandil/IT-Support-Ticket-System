@@ -44,7 +44,13 @@ public class TicketController {
         return ticketService.getAllTickets(user.getId());
     }
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/all")
+    public List<Ticket> getAllSystemTickets() {
+        return ticketService.getAllSystemTickets();
+    }
+
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'AGENT', 'ADMIN')")
     @GetMapping("/{id}")
     public Ticket getTicketById(
             @PathVariable String id,
@@ -52,7 +58,7 @@ public class TicketController {
 
         User user = (User) authentication.getPrincipal();
 
-        return ticketService.getTicketById(id, user.getId());
+        return ticketService.getTicketById(id, user);
     }
 
     @PreAuthorize("hasRole('EMPLOYEE')")
@@ -64,7 +70,7 @@ public class TicketController {
 
         User user = (User) authentication.getPrincipal();
 
-        return ticketService.updateTicket(id, ticket, user.getId());
+        return ticketService.updateTicket(id, ticket, user);
     }
 
     @PreAuthorize("hasRole('EMPLOYEE')")

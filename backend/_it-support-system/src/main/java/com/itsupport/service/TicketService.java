@@ -5,13 +5,16 @@ import com.itsupport.model.User;
 import com.itsupport.model.Ticket;
 import com.itsupport.repository.UserRepository;
 import com.itsupport.repository.TicketRepository;
-import com.itsupport.repository.SLARepository;
-import com.itsupport.model.SLA;
 import com.itsupport.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class TicketService {
@@ -33,6 +36,37 @@ public class TicketService {
         this.historyService = historyService;
     }
 
+    private Ticket enrichTicket(Ticket ticket) {
+        return enrichTickets(List.of(ticket)).get(0);
+    }
+
+    private List<Ticket> enrichTickets(List<Ticket> tickets) {
+        if (tickets.isEmpty()) {
+            return tickets;
+        }
+        Set<String> userIds = new HashSet<>();
+        for (Ticket t : tickets) {
+            if (t.getEmployeeId() != null) {
+                userIds.add(t.getEmployeeId());
+            }
+            if (t.getAssignedAgentId() != null) {
+                userIds.add(t.getAssignedAgentId());
+            }
+        }
+        Map<String, String> nameById = userRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(User::getId, User::getName));
+
+        for (Ticket t : tickets) {
+            if (t.getEmployeeId() != null) {
+                t.setEmployeeName(nameById.get(t.getEmployeeId()));
+            }
+            if (t.getAssignedAgentId() != null) {
+                t.setAssignedAgentName(nameById.get(t.getAssignedAgentId()));
+            }
+        }
+        return tickets;
+    }
+
     public Ticket createTicket(Ticket ticket, User currentUser) {
 
         ticket.setEmployeeId(currentUser.getId());
@@ -49,11 +83,37 @@ public class TicketService {
                 "Ticket created with priority " + savedTicket.getPriority()
         );
 
-        return savedTicket;
+        return enrichTicket(savedTicket);
     }
 
     public List<Ticket> getAllTickets(String employeeId) {
-        return ticketRepository.findByEmployeeId(employeeId);
+        return enrichTickets(ticketRepository.findByEmployeeId(employeeId));
+    }
+
+    public List<Ticket> getAllSystemTickets() {
+        return enrichTickets(ticketRepository.findAll());
+    }
+
+    public Ticket getTicketById(String id, User currentUser) {
+
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
+
+        String role = currentUser.getRole();
+
+        if ("EMPLOYEE".equals(role) && !Objects.equals(ticket.getEmployeeId(), currentUser.getId())) {
+            throw new AccessDeniedException("You are not authorized to access this ticket");
+        }
+
+        if ("AGENT".equals(role) && !Objects.equals(ticket.getAssignedAgentId(), currentUser.getId())) {
+            throw new AccessDeniedException("You are not authorized to access this ticket");
+        }
+
+        if (!List.of("EMPLOYEE", "AGENT", "ADMIN").contains(role)) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        return enrichTicket(ticket);
     }
 
     public Ticket getTicketById(String id, String employeeId) {
@@ -61,36 +121,51 @@ public class TicketService {
         Ticket ticket = ticketRepository.findById(id)
                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
 
-        if (!java.util.Objects.equals(ticket.getEmployeeId(), employeeId)) {
+        if (!Objects.equals(ticket.getEmployeeId(), employeeId)) {
             throw new AccessDeniedException(
                     "You are not authorized to access this ticket");
         }
 
-        return ticket;
+        return enrichTicket(ticket);
     }
 
     public Ticket updateTicket(
-            String id, Ticket updatedTicket, String employeeId) {
+            String id, Ticket updatedTicket, User currentUser) {
 
-        Ticket existingTicket = getTicketById(id, employeeId);
+        Ticket existingTicket = getTicketById(id, currentUser.getId());
 
+        String oldPriority = existingTicket.getPriority();
         existingTicket.setTitle(updatedTicket.getTitle());
         existingTicket.setDescription(updatedTicket.getDescription());
         existingTicket.setPriority(updatedTicket.getPriority());
         existingTicket.setUpdatedAt(java.time.LocalDateTime.now());
 
-        return ticketRepository.save(existingTicket);
+        Ticket saved = ticketRepository.save(existingTicket);
+
+        if (!Objects.equals(oldPriority, saved.getPriority())) {
+            slaService.updateSLAForPriority(saved);
+        }
+
+        historyService.addHistory(
+                saved.getId(),
+                currentUser,
+                "TICKET_UPDATED",
+                "Ticket details updated (priority: " + saved.getPriority() + ")"
+        );
+
+        return enrichTicket(saved);
     }
 
     public void deleteTicket(String id, String employeeId) {
 
         Ticket ticket = getTicketById(id, employeeId);
 
+        slaService.deleteByTicketId(id);
         ticketRepository.delete(ticket);
     }
 
     public List<Ticket> getAssignedTickets(String agentId) {
-        return ticketRepository.findByAssignedAgentId(agentId);
+        return enrichTickets(ticketRepository.findByAssignedAgentId(agentId));
     }
 
     public Ticket updateTicketStatus(
@@ -99,7 +174,7 @@ public class TicketService {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
 
-        if (!java.util.Objects.equals(
+        if (!Objects.equals(
                 ticket.getAssignedAgentId(), currentUser.getId())) {
 
             throw new AccessDeniedException(
@@ -133,7 +208,7 @@ public class TicketService {
                 "Ticket status changed from " + oldStatus + " to " + status
         );
 
-        return updatedTicket;
+        return enrichTicket(updatedTicket);
     }
 
     public Ticket assignTicket(
@@ -159,9 +234,9 @@ public class TicketService {
                 ticketId,
                 currentUser,
                 "TICKET_ASSIGNED",
-                "Ticket assigned to agent " + agentId
+                "Ticket assigned to agent " + agent.getName()
         );
 
-        return updatedTicket;
+        return enrichTicket(updatedTicket);
     }
 }

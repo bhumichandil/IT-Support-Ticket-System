@@ -1,6 +1,7 @@
 package com.itsupport.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDateTime;
 
@@ -23,6 +24,12 @@ public class SLA {
     private boolean resolutionBreached;
 
     private LocalDateTime createdAt;
+
+    @Transient
+    private String ticketTitle;
+
+    @Transient
+    private String ticketStatus;
 
     public SLA() {
         this.createdAt = LocalDateTime.now();
@@ -108,5 +115,21 @@ public class SLA {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getTicketTitle() {
+        return ticketTitle;
+    }
+
+    public void setTicketTitle(String ticketTitle) {
+        this.ticketTitle = ticketTitle;
+    }
+
+    public String getTicketStatus() {
+        return ticketStatus;
+    }
+
+    public void setTicketStatus(String ticketStatus) {
+        this.ticketStatus = ticketStatus;
     }
 }

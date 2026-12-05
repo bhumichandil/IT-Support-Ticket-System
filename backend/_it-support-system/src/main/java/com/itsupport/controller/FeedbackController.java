@@ -35,6 +35,15 @@ public class FeedbackController {
         return feedbackService.addFeedback(ticketId, feedback, employee);
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my")
+    public List<Feedback> getMyFeedback(Authentication authentication) {
+
+        User employee = (User) authentication.getPrincipal();
+
+        return feedbackService.getEmployeeFeedback(employee);
+    }
+
     @PreAuthorize("hasRole('AGENT')")
     @GetMapping("/agent")
     public List<Feedback> getAgentFeedback(Authentication authentication) {

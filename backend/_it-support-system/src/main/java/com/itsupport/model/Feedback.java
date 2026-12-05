@@ -2,6 +2,7 @@
 package com.itsupport.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.Max;
@@ -19,6 +20,15 @@ public class Feedback {
     private String ticketId;
     private String employeeId;
     private String agentId;
+
+    @Transient
+    private String ticketTitle;
+
+    @Transient
+    private String employeeName;
+
+    @Transient
+    private String agentName;
 
     @Min(value = 1, message = "Rating must be at least 1")
     @Max(value = 5, message = "Rating cannot exceed 5")
@@ -83,5 +93,29 @@ public class Feedback {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getTicketTitle() {
+        return ticketTitle;
+    }
+
+    public void setTicketTitle(String ticketTitle) {
+        this.ticketTitle = ticketTitle;
+    }
+
+    public String getEmployeeName() {
+        return employeeName;
+    }
+
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
+
+    public String getAgentName() {
+        return agentName;
+    }
+
+    public void setAgentName(String agentName) {
+        this.agentName = agentName;
     }
 }

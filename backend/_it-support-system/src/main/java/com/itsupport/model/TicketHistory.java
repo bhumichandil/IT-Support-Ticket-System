@@ -2,6 +2,7 @@
 package com.itsupport.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,9 @@ public class TicketHistory {
     private String ticketId;
     private String userId;
     private String userRole;
+
+    @Transient
+    private String userName;
 
     private String action;
     private String description;
@@ -75,5 +79,13 @@ public class TicketHistory {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 }
