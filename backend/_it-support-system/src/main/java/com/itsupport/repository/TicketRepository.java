@@ -19,4 +19,8 @@ public interface TicketRepository extends MongoRepository<Ticket, String> {
     long countByPriority(String priority);
 
     long countByAssignedAgentId(String assignedAgentId);
+
+    long countByEmployeeId(String employeeId);
+
+    long countByEmployeeIdAndStatus(String employeeId, String status);
 }
