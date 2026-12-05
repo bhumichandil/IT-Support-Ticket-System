@@ -7,7 +7,7 @@ import com.itsupport.repository.UserRepository;
 import com.itsupport.repository.TicketRepository;
 import com.itsupport.repository.SLARepository;
 import com.itsupport.model.SLA;
-
+import com.itsupport.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -59,7 +59,7 @@ public class TicketService {
     public Ticket getTicketById(String id, String employeeId) {
 
         Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+               .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
 
         if (!java.util.Objects.equals(ticket.getEmployeeId(), employeeId)) {
             throw new AccessDeniedException(
@@ -97,7 +97,7 @@ public class TicketService {
             String ticketId, User currentUser, String status) {
 
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
 
         if (!java.util.Objects.equals(
                 ticket.getAssignedAgentId(), currentUser.getId())) {
@@ -140,10 +140,10 @@ public class TicketService {
             String ticketId, String agentId, User currentUser) {
 
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found"));
 
         User agent = userRepository.findById(agentId)
-                .orElseThrow(() -> new RuntimeException("Agent not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Agent not found"));
 
         if (!"AGENT".equals(agent.getRole())) {
             throw new IllegalArgumentException(
